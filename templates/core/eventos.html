@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Eventos · {{ SITE_NAME }}{% endblock %}
+{% block nav_eventos %}activo{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Eventos y tradiciones</h1>
+  <p>Ferias, festivales y celebraciones que dan vida al municipio todo el año.</p>
+</section>
+
+<section class="section">
+  {% if eventos %}
+  <div class="timeline">
+    {% for e in eventos %}
+    <article class="timeline-item">
+      <div class="timeline-date"><strong>{{ e.fecha|date:"d" }}</strong><span>{{ e.fecha|date:"M Y" }}</span></div>
+      <div>
+        <h3>{{ e.nombre }}{% if e.anual %} <span class="tag">anual</span>{% endif %}</h3>
+        {% if e.lugar %}<p class="muted">📍 {{ e.lugar }}</p>{% endif %}
+        <p>{{ e.descripcion|linebreaks }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No hay eventos publicados por ahora.</p>
+  {% endif %}
+</section>
+{% endblock %}

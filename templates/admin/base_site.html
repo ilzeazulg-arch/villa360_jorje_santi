@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    #header {
+      background: #0c0b09;
+      color: #e6d8bd;
+      border-bottom: 3px solid #e6d8bd;
+    }
+    #header a, #header a:link, #header a:visited { color: #e6d8bd; }
+    #branding h1, #branding h1 a { color: #e6d8bd; font-weight: 600; letter-spacing: 0.5px; }
+    #user-tools { color: #b8a682; }
+    body { background: #14120f; }
+    #content { background: #14120f; }
+    .module, #changelist { border-radius: 10px; overflow: hidden; }
+    .module h2, .dashboard-module h2 { background: #1d1a15; color: #e6d8bd; }
+    .module caption { background: #1d1a15; color: #e6d8bd; }
+    div.breadcrumbs { background: #1d1a15; color: #a89f8d; }
+    div.breadcrumbs a { color: #cdbb97; }
+    .submit-row input[type="submit"], .submit-row input.default, .button.default {
+      background: #e6d8bd; color: #0c0b09; border-radius: 999px; font-weight: 600;
+    }
+    input[type="text"], input[type="email"], input[type="number"], textarea, select, .vTextField {
+      background: #0c0b09; color: #efe9dd; border-color: rgba(226, 212, 180, 0.25);
+    }
+    th a, .module caption a { color: #cdbb97; }
+  </style>
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name"><a href="{% url 'admin:index' %}">Villa 360 · Admin</a></h1>
+{% endblock %}

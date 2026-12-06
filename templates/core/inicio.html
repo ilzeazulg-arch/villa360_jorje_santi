@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block nav_inicio %}activo{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-kicker">Villa de Allende · Estado de México</p>
+    <h1>Descubre el pueblo,<br><em>desde otro ángulo.</em></h1>
+    <p class="hero-sub">Bosques de oyamel, aguas termales, artesanías y ferias que huelen a tierra mojada. Villa 360 te da la vuelta completa al municipio.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="{% url 'core:atractivos' %}">Explorar atractivos</a>
+      <a class="btn btn-ghost" href="{% url 'core:artesanias' %}">Ver artesanías</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>{{ total_atractivos }}</strong><span>atractivos</span></div>
+      <div><strong>2,190</strong><span>msnsm</span></div>
+      <div><strong>360°</strong><span>de experiencia</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Imprescindibles</h2>
+    <a href="{% url 'core:atractivos' %}" class="link-more">Ver todos →</a>
+  </div>
+  {% if destacados %}
+  <div class="grid">
+    {% for a in destacados %}
+    <a class="card" href="{% url 'core:detalle_atractivo' a.slug %}">
+      <div class="card-media"><span class="card-letter">{{ a.inicial }}</span></div>
+      <div class="card-body">
+        <span class="tag">{{ a.get_categoria_display }}</span>
+        <h3>{{ a.nombre }}</h3>
+        <p>{{ a.descripcion|truncatewords:22 }}</p>
+        <span class="link-more">Conocer más →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Aún no hay atractivos destacados. Agrégalos desde el <a href="/admin/">panel de administración</a>.</p>
+  {% endif %}
+</section>
+
+<section class="section section-alt">
+  <div class="section-head">
+    <h2>Manos que crean</h2>
+    <a href="{% url 'core:artesanias' %}" class="link-more">Ver artesanías →</a>
+  </div>
+  {% if artesanias %}
+  <div class="grid grid-4">
+    {% for ar in artesanias %}
+    <div class="card card-mini">
+      <div class="card-media"><span class="card-letter">{{ ar.inicial }}</span></div>
+      <div class="card-body">
+        <h3>{{ ar.nombre }}</h3>
+        {% if ar.tecnica %}<p class="muted">{{ ar.tecnica }}</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Pronto publicaremos el catálogo de artesanías locales.</p>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Agenda cultural</h2>
+    <a href="{% url 'core:eventos' %}" class="link-more">Ver calendario →</a>
+  </div>
+  {% if eventos %}
+  <div class="timeline">
+    {% for e in eventos %}
+    <article class="timeline-item">
+      <div class="timeline-date"><strong>{{ e.fecha|date:"d" }}</strong><span>{{ e.fecha|date:"M Y" }}</span></div>
+      <div>
+        <h3>{{ e.nombre }}</h3>
+        {% if e.lugar %}<p class="muted">📍 {{ e.lugar }}</p>{% endif %}
+        <p>{{ e.descripcion|truncatewords:28 }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No hay eventos publicados por ahora.</p>
+  {% endif %}
+</section>
+
+<section class="cta">
+  <h2>¿Vienes de visita?</h2>
+  <p>Escríbenos y te ayudamos a armar tu ruta por Villa de Allende.</p>
+  <a class="btn btn-solid" href="{% url 'core:contacto' %}">Contáctanos</a>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ atractivo.nombre }} · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="crumbs"><a href="{% url 'core:atractivos' %}">Atractivos</a> / {{ atractivo.nombre }}</p>
+  <h1>{{ atractivo.nombre }}</h1>
+  <span class="tag">{{ atractivo.get_categoria_display }}</span>
+</section>
+
+<section class="section detail">
+  <div class="detail-main">
+    <div class="detail-media"><span class="card-letter">{{ atractivo.inicial }}</span></div>
+    <p class="detail-text">{{ atractivo.descripcion|linebreaks }}</p>
+  </div>
+  <aside class="detail-aside">
+    {% if atractivo.como_llegar %}
+    <h3>🧭 Cómo llegar</h3>
+    <p>{{ atractivo.como_llegar|linebreaks }}</p>
+    {% endif %}
+    <h3>📌 Ubicación</h3>
+    <p class="muted">Villa de Allende, Estado de México, México.</p>
+  </aside>
+</section>
+
+{% if relacionados %}
+<section class="section section-alt">
+  <div class="section-head"><h2>También te puede gustar</h2></div>
+  <div class="grid">
+    {% for r in relacionados %}
+    <a class="card" href="{% url 'core:detalle_atractivo' r.slug %}">
+      <div class="card-media"><span class="card-letter">{{ r.inicial }}</span></div>
+      <div class="card-body">
+        <h3>{{ r.nombre }}</h3>
+        <p>{{ r.descripcion|truncatewords:16 }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

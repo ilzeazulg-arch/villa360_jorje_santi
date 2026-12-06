@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ SITE_NAME }} · Villa de Allende{% endblock %}</title>
+  <meta name="description" content="{% block description %}Villa 360 — Descubre Villa de Allende, Estado de México: bosques, balnearios, artesanías, eventos y tradiciones.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/villa360.css' %}">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="{% url 'core:inicio' %}">
+      <span class="brand-mark">360</span>
+      <span class="brand-text">Villa <em>360</em></span>
+    </a>
+    <input type="checkbox" id="menu-toggle" class="menu-toggle">
+    <label for="menu-toggle" class="menu-btn" aria-label="Abrir menú"><span></span></label>
+    <nav class="nav-links">
+      <a href="{% url 'core:inicio' %}" class="{% block nav_inicio %}{% endblock %}">Inicio</a>
+      <a href="{% url 'core:atractivos' %}" class="{% block nav_atractivos %}{% endblock %}">Atractivos</a>
+      <a href="{% url 'core:artesanias' %}" class="{% block nav_artesanias %}{% endblock %}">Artesanías</a>
+      <a href="{% url 'core:eventos' %}" class="{% block nav_eventos %}{% endblock %}">Eventos</a>
+      <a href="{% url 'core:contacto' %}" class="btn btn-outline {% block nav_contacto %}{% endblock %}">Contacto</a>
+    </nav>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <p class="brand-text footer-brand">Villa <em>360</em></p>
+        <p class="muted">Tu mirada completa de Villa de Allende, Estado de México. Naturaleza, cultura y tradición en un solo lugar.</p>
+      </div>
+      <div>
+        <h4>Explora</h4>
+        <a href="{% url 'core:atractivos' %}">Atractivos turísticos</a>
+        <a href="{% url 'core:artesanias' %}">Artesanías</a>
+        <a href="{% url 'core:eventos' %}">Eventos y ferias</a>
+      </div>
+      <div>
+        <h4>Plataforma</h4>
+        <a href="{% url 'core:contacto' %}">Contacto</a>
+        <a href="/admin/">Panel de administración</a>
+      </div>
+      <div>
+        <h4>Visítanos</h4>
+        <p class="muted">Villa de Allende<br>Estado de México, México</p>
+        <p class="muted">contacto@villa360.mx</p>
+      </div>
+    </div>
+    <p class="footer-copy">© {% now "Y" %} Villa 360 · Hecho con ❤ para Villa de Allende</p>
+  </footer>
+</body>
+</html>

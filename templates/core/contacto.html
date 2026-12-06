@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Contacto · {{ SITE_NAME }}{% endblock %}
+{% block nav_contacto %}activo{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Contacto</h1>
+  <p>¿Dudas, rutas, artesanías o colaboración? Escríbenos y te respondemos pronto.</p>
+</section>
+
+<section class="section contact-grid">
+  <form class="form" method="post" action="{% url 'core:contacto' %}">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="form-errors">Revisa los campos marcados: falta información o el correo no es válido.</div>
+    {% endif %}
+    <div class="field">
+      <label for="{{ form.nombre.id_for_label }}">Nombre</label>
+      {{ form.nombre }}
+    </div>
+    <div class="field">
+      <label for="{{ form.email.id_for_label }}">Correo electrónico</label>
+      {{ form.email }}
+    </div>
+    <div class="field">
+      <label for="{{ form.asunto.id_for_label }}">Asunto</label>
+      {{ form.asunto }}
+    </div>
+    <div class="field">
+      <label for="{{ form.mensaje.id_for_label }}">Mensaje</label>
+      {{ form.mensaje }}
+    </div>
+    <button class="btn btn-solid" type="submit">Enviar mensaje</button>
+  </form>
+
+  <aside class="contact-info">
+    <h3>Información directa</h3>
+    <p>📍 Plaza principal, Villa de Allende, Estado de México</p>
+    <p>✉️ contacto@villa360.mx</p>
+    <p>📞 +52 716 000 0000</p>
+    <p class="muted">Horario de atención: lunes a domingo, 9:00 – 18:00.</p>
+    <div class="contact-note">
+      <strong>¿Eres artesano o negocio local?</strong>
+      <p class="muted">Regístrate para aparecer en el directorio de Villa 360 — es gratis.</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}

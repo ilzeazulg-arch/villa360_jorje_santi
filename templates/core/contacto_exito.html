@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Mensaje enviado · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>¡Gracias! 🎉</h1>
+  <p>Tu mensaje fue enviado correctamente. Te responderemos muy pronto.</p>
+  <div class="hero-actions">
+    <a class="btn btn-solid" href="{% url 'core:inicio' %}">Volver al inicio</a>
+    <a class="btn btn-ghost" href="{% url 'core:contacto' %}">Enviar otro mensaje</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Atractivos · {{ SITE_NAME }}{% endblock %}
+{% block nav_atractivos %}activo{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Atractivos turísticos</h1>
+  <p>Bosques, aguas termales, miradores y rincones históricos del municipio.</p>
+</section>
+
+<section class="section">
+  <div class="filters">
+    <a href="{% url 'core:atractivos' %}" class="chip {% if not cat_actual %}chip-on{% endif %}">Todos</a>
+    {% for value, label in categorias %}
+    <a href="?cat={{ value }}" class="chip {% if cat_actual == value %}chip-on{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if atractivos %}
+  <div class="grid">
+    {% for a in atractivos %}
+    <a class="card" href="{% url 'core:detalle_atractivo' a.slug %}">
+      <div class="card-media"><span class="card-letter">{{ a.inicial }}</span></div>
+      <div class="card-body">
+        <span class="tag">{{ a.get_categoria_display }}</span>
+        <h3>{{ a.nombre }}</h3>
+        <p>{{ a.descripcion|truncatewords:22 }}</p>
+        <span class="link-more">Conocer más →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No hay atractivos en esta categoría todavía.</p>
+  {% endif %}
+</section>
+{% endblock %}

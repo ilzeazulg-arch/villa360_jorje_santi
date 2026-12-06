@@ -1,0 +1,43 @@
+from django.contrib import admin
+
+from .models import Atractivo, Artesania, Evento, MensajeContacto
+
+admin.site.site_header = "Villa 360 · Panel de administración"
+admin.site.site_title = "Villa 360"
+admin.site.index_title = "Gestión de contenido turístico"
+
+
+@admin.register(Atractivo)
+class AtractivoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "categoria", "destacado", "activo", "creado")
+    list_filter = ("categoria", "destacado", "activo")
+    list_editable = ("destacado", "activo")
+    search_fields = ("nombre", "descripcion")
+    prepopulated_fields = {"slug": ("nombre",)}
+
+
+@admin.register(Artesania)
+class ArtesaniaAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "artesano", "tecnica", "precio_referencia", "disponible")
+    list_filter = ("disponible",)
+    search_fields = ("nombre", "artesano", "tecnica")
+    prepopulated_fields = {"slug": ("nombre",)}
+
+
+@admin.register(Evento)
+class EventoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "fecha", "lugar", "anual")
+    list_filter = ("anual",)
+    search_fields = ("nombre", "lugar")
+
+
+@admin.register(MensajeContacto)
+class MensajeContactoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "email", "asunto", "leido", "fecha")
+    list_filter = ("leido",)
+    search_fields = ("nombre", "email", "asunto")
+    readonly_fields = ("nombre", "email", "asunto", "mensaje", "fecha")
+    list_editable = ("leido",)
+
+    def has_add_permission(self, request):
+        return False

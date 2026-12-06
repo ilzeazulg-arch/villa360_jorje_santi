@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Artesanías · {{ SITE_NAME }}{% endblock %}
+{% block nav_artesanias %}activo{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Artesanías</h1>
+  <p>El talento de las manos de Villa de Allende: textiles, cestería, talabartería y más.</p>
+</section>
+
+<section class="section">
+  <form class="search" method="get" action="{% url 'core:artesanias' %}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o técnica…">
+    <button class="btn btn-solid" type="submit">Buscar</button>
+  </form>
+
+  {% if artesanias %}
+  <div class="grid grid-4">
+    {% for ar in artesanias %}
+    <div class="card card-mini {% if not ar.disponible %}is-off{% endif %}">
+      <div class="card-media"><span class="card-letter">{{ ar.inicial }}</span></div>
+      <div class="card-body">
+        <h3>{{ ar.nombre }}</h3>
+        {% if ar.artesano %}<p class="muted">✋ {{ ar.artesano }}</p>{% endif %}
+        {% if ar.tecnica %}<p class="muted">{{ ar.tecnica }}</p>{% endif %}
+        <p>{{ ar.descripcion|truncatewords:18 }}</p>
+        {% if ar.precio_referencia %}
+        <p class="price">Desde ${{ ar.precio_referencia }} MXN</p>
+        {% endif %}
+        {% if not ar.disponible %}<span class="tag tag-off">No disponible</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{% if q %}Sin resultados para «{{ q }}».{% else %}Aún no hay artesanías publicadas.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

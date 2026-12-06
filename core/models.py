@@ -1,0 +1,99 @@
+from django.db import models
+
+
+class Atractivo(models.Model):
+    """Atractivo turístico de Villa de Allende (balnearios, bosques, miradores, etc.)."""
+
+    CATEGORIAS = [
+        ("naturaleza", "Naturaleza y bosques"),
+        ("balneario", "Balnearios y aguas termales"),
+        ("cultura", "Cultura e historia"),
+        ("aventura", "Aventura y deporte extremo"),
+        ("gastronomia", "Gastronomía"),
+    ]
+
+    nombre = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True)
+    categoria = models.CharField(max_length=20, choices=CATEGORIAS, default="naturaleza")
+    descripcion = models.TextField()
+    imagen = models.ImageField(upload_to="atractivos/", blank=True, null=True)
+    como_llegar = models.TextField(blank=True)
+    destacado = models.BooleanField(default=False, help_text="Aparece en la portada")
+    activo = models.BooleanField(default=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Atractivo turístico"
+        verbose_name_plural = "Atractivos turísticos"
+        ordering = ["-destacado", "nombre"]
+
+    def __str__(self):
+        return self.nombre
+
+    @property
+    def inicial(self):
+        return self.nombre.strip()[:1].upper()
+
+
+class Artesania(models.Model):
+    """Artesanía o producto artesanal típico del municipio."""
+
+    nombre = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True)
+    artesano = models.CharField(max_length=120, blank=True)
+    tecnica = models.CharField(max_length=120, blank=True)
+    descripcion = models.TextField()
+    precio_referencia = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    imagen = models.ImageField(upload_to="artesanias/", blank=True, null=True)
+    disponible = models.BooleanField(default=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Artesanía"
+        verbose_name_plural = "Artesanías"
+        ordering = ["nombre"]
+
+    def __str__(self):
+        return self.nombre
+
+    @property
+    def inicial(self):
+        return self.nombre.strip()[:1].upper()
+
+
+class Evento(models.Model):
+    """Feria, festival o tradición del calendario de Villa de Allende."""
+
+    nombre = models.CharField(max_length=150)
+    fecha = models.DateField()
+    lugar = models.CharField(max_length=150, blank=True)
+    descripcion = models.TextField()
+    anual = models.BooleanField(default=True, help_text="Se celebra cada año")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Evento"
+        verbose_name_plural = "Eventos"
+        ordering = ["fecha"]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.fecha.year})"
+
+
+class MensajeContacto(models.Model):
+    """Mensaje enviado desde el apartado de contacto."""
+
+    nombre = models.CharField(max_length=120)
+    email = models.EmailField()
+    asunto = models.CharField(max_length=150)
+    mensaje = models.TextField()
+    leido = models.BooleanField(default=False)
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Mensaje de contacto"
+        verbose_name_plural = "Mensajes de contacto"
+        ordering = ["-fecha"]
+
+    def __str__(self):
+        return f"{self.nombre} — {self.asunto}"
