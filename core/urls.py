@@ -1,3 +1,4 @@
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
@@ -13,4 +14,8 @@ urlpatterns = [
     path("eventos/", views.eventos, name="eventos"),
     path("contacto/", views.contacto, name="contacto"),
     path("contacto/gracias/", views.contacto_ok, name="contacto_ok"),
+    path("cuentas/registro/", views.registro, name="registro"),
+    path("cuentas/login/", auth_views.LoginView.as_view(template_name="core/login.html"), name="login"),
+    path("cuentas/salir/", auth_views.LogoutView.as_view(), name="logout"),
+    path("cuenta/", views.cuenta, name="cuenta"),
 ]

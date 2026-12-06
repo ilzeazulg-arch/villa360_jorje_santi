@@ -25,7 +25,18 @@
       <a href="{% url 'core:artesanias' %}" class="{% block nav_artesanias %}{% endblock %}">Artesanías</a>
       <a href="{% url 'core:galeria' %}" class="{% block nav_galeria %}{% endblock %}">Galería</a>
       <a href="{% url 'core:eventos' %}" class="{% block nav_eventos %}{% endblock %}">Eventos</a>
-      <a href="{% url 'core:contacto' %}" class="btn btn-outline {% block nav_contacto %}{% endblock %}">Contacto</a>
+      <a href="{% url 'core:contacto' %}" class="{% block nav_contacto %}{% endblock %}">Contacto</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      {% if user.is_authenticated %}
+        <a href="{% url 'core:cuenta' %}" class="nav-user">Hola, {{ user.username|title }}</a>
+        <form method="post" action="{% url 'core:logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-link">Salir</button>
+        </form>
+      {% else %}
+        <a href="{% url 'core:login' %}">Iniciar sesión</a>
+        <a href="{% url 'core:registro' %}" class="btn btn-pill">Crear cuenta</a>
+      {% endif %}
     </nav>
   </header>
 
@@ -45,9 +56,15 @@
         <a href="{% url 'core:eventos' %}">Eventos y ferias</a>
       </div>
       <div>
-        <h4>Plataforma</h4>
-        <a href="{% url 'core:contacto' %}">Contacto</a>
+        <h4>Tu cuenta</h4>
+        {% if user.is_authenticated %}
+        <a href="{% url 'core:cuenta' %}">Mi cuenta</a>
         <a href="/admin/">Panel de administración</a>
+        {% else %}
+        <a href="{% url 'core:registro' %}">Crear cuenta</a>
+        <a href="{% url 'core:login' %}">Iniciar sesión</a>
+        {% endif %}
+        <a href="{% url 'core:contacto' %}">Contacto</a>
       </div>
       <div>
         <h4>Visítanos</h4>

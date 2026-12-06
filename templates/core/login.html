@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <form class="auth-card form" method="post">
+    {% csrf_token %}
+    <p class="kicker">Bienvenido de vuelta</p>
+    <h1>Iniciar sesión</h1>
+    {% if form.errors %}
+    <div class="form-errors">Usuario o contraseña incorrectos. Inténtalo de nuevo.</div>
+    {% endif %}
+    <div class="field">
+      {{ form.username.label_tag }}
+      {{ form.username }}
+    </div>
+    <div class="field">
+      {{ form.password.label_tag }}
+      {{ form.password }}
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-solid" type="submit">Entrar</button>
+    <p class="auth-alt">¿Aún no tienes cuenta? <a href="{% url 'core:registro' %}">Crea una gratis</a></p>
+  </form>
+</section>
+{% endblock %}

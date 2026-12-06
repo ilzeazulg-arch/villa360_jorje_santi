@@ -4,12 +4,12 @@
 {% block content %}
 <section class="hero">
   <div class="hero-inner">
-    <p class="hero-kicker">Villa de Allende · Estado de México</p>
-    <h1>Descubre el pueblo,<br><em>desde otro ángulo.</em></h1>
-    <p class="hero-sub">Bosques de oyamel, aguas termales, artesanías y ferias que huelen a tierra mojada. Villa 360 te da la vuelta completa al municipio.</p>
+    <h1 class="hero-title">VILLA <em>360</em></h1>
+    <p class="hero-tagline">Plataforma de turismo · Villa de Allende</p>
+    <p class="hero-sub">Bosques de oyamel, aguas termales, artesanías y ferias que huelen a tierra mojada. Descubre el pueblo desde otro ángulo.</p>
     <div class="hero-actions">
       <a class="btn btn-solid" href="{% url 'core:atractivos' %}">Explorar atractivos</a>
-      <a class="btn btn-ghost" href="{% url 'core:artesanias' %}">Ver artesanías</a>
+      <a class="btn btn-ghost" href="{% url 'core:galeria' %}">Ver la galería</a>
     </div>
     <div class="hero-stats">
       <div><strong>{{ total_atractivos }}</strong><span>atractivos</span></div>

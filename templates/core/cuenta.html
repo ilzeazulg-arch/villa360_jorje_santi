@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Mi cuenta · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Tu espacio</p>
+  <h1>Hola, {{ user.username|title }} 👋</h1>
+  <p>Este es tu rincón en Villa 360.</p>
+</section>
+
+<section class="section">
+  <div class="cuenta-grid">
+    <div class="cuenta-card">
+      <h3>Tus datos</h3>
+      <p><strong>Usuario:</strong> {{ user.username }}</p>
+      <p><strong>Correo:</strong> {{ user.email|default:"—" }}</p>
+      <p><strong>Miembro desde:</strong> {{ user.date_joined|date:"M Y" }}</p>
+      {% if user.is_staff %}
+      <a class="btn btn-solid" href="/admin/">Ir al panel de administración</a>
+      {% endif %}
+    </div>
+    <div class="cuenta-card">
+      <h3>Tus mensajes</h3>
+      {% if mensajes %}
+      <ul class="cuenta-mensajes">
+        {% for m in mensajes %}
+        <li>
+          <strong>{{ m.asunto }}</strong>
+          <span class="muted">{{ m.fecha|date:"d M Y" }}</span>
+          <p>{{ m.mensaje|truncatewords:20 }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">Aún no nos has escrito. <a href="{% url 'core:contacto' %}">Envíanos tu primer mensaje</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

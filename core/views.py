@@ -1,8 +1,10 @@
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ContactoForm
-from .models import Atractivo, Artesania, Evento, FotoGaleria
+from .forms import ContactoForm, RegistroForm
+from .models import Atractivo, Artesania, Evento, FotoGaleria, MensajeContacto
 
 
 def inicio(request):
@@ -47,12 +49,12 @@ def artesanias(request):
     return render(request, "core/artesanias.html", {"artesanias": qs, "q": q})
 
 
-def eventos(request):
-    return render(request, "core/eventos.html", {"eventos": Evento.objects.all()})
-
-
 def galeria(request):
     return render(request, "core/galeria.html", {"fotos": FotoGaleria.objects.all()})
+
+
+def eventos(request):
+    return render(request, "core/eventos.html", {"eventos": Evento.objects.all()})
 
 
 def contacto(request):
@@ -68,3 +70,23 @@ def contacto(request):
 
 def contacto_ok(request):
     return render(request, "core/contacto_exito.html")
+
+
+def registro(request):
+    if request.user.is_authenticated:
+        return redirect("core:inicio")
+    if request.method == "POST":
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("core:inicio")
+    else:
+        form = RegistroForm()
+    return render(request, "core/registro.html", {"form": form})
+
+
+@login_required
+def cuenta(request):
+    mensajes = MensajeContacto.objects.filter(email=request.user.email)
+    return render(request, "core/cuenta.html", {"mensajes": mensajes})
