@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Galería · {{ SITE_NAME }}{% endblock %}
+{% block nav_galeria %}activo{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Recorrido visual</p>
+  <h1>Galería</h1>
+  <p>Paisajes, talleres, fiestas y texturas del municipio, contadas en imágenes.</p>
+</section>
+
+<section class="section">
+  {% if fotos %}
+  <div class="masonry">
+    {% for f in fotos %}
+    <figure class="foto-card {% cycle 'tape-l' 'tape-r' %}">
+      <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy">
+      <figcaption>
+        <strong>{{ f.titulo }}</strong>
+        {% if f.descripcion %}<span>{{ f.descripcion }}</span>{% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Aún no hay fotos. Súbelas desde el <a href="/admin/">panel de administración</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -88,6 +88,31 @@
   {% endif %}
 </section>
 
+<section class="section section-alt">
+  <div class="section-head">
+    <div>
+      <p class="kicker">Recorrido visual</p>
+      <h2>Galería</h2>
+    </div>
+    <a href="{% url 'core:galeria' %}" class="link-more">Ver galería completa →</a>
+  </div>
+  {% if galeria %}
+  <div class="grid grid-3">
+    {% for f in galeria %}
+    <figure class="foto-card">
+      <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy">
+      <figcaption>
+        <strong>{{ f.titulo }}</strong>
+        {% if f.descripcion %}<span>{{ f.descripcion }}</span>{% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">La galería se está tejiendo… vuelve pronto.</p>
+  {% endif %}
+</section>
+
 <section class="cta">
   <h2>¿Vienes de visita?</h2>
   <p>Escríbenos y te ayudamos a armar tu ruta por Villa de Allende.</p>

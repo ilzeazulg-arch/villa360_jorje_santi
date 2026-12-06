@@ -1,7 +1,70 @@
-from django.core.management.base import BaseCommand
-from django.utils.text import slugify
+import os
 
-from core.models import Atractivo, Artesania, Evento
+from django.conf import settings
+from django.core.management.base import BaseCommand
+from django.core.files.base import ContentFile
+from django.utils.text import slugify
+from PIL import Image, ImageDraw
+
+from core.models import Atractivo, Artesania, Evento, FotoGaleria
+
+PALETA = {
+    "fondo": "#ecdfc6",
+    "tinta": "#241f17",
+    "barro": "#b4643f",
+    "crema": "#f6eddb",
+}
+
+
+def dibujar_patron(tipo, ancho=900, alto=650):
+    img = Image.new("RGB", (ancho, alto), PALETA["fondo"])
+    d = ImageDraw.Draw(img)
+    tinta = PALETA["tinta"]
+    barro = PALETA["barro"]
+    crema = PALETA["crema"]
+
+    if tipo == "zigzag":
+        paso, alto_onda = 60, 40
+        for i in range(-alto, alto * 2, paso):
+            puntos = [(x, i + (alto_onda if (x // paso) % 2 else 0)) for x in range(0, ancho + paso, paso)]
+            d.line(puntos, fill=tinta, width=14)
+    elif tipo == "rombos":
+        paso = 90
+        for y in range(0, alto + paso, paso):
+            for x in range(0, ancho + paso, paso):
+                offset = paso // 2 if (y // paso) % 2 else 0
+                cx, cy = x + offset, y
+                d.polygon([(cx, cy - 40), (cx + 40, cy), (cx, cy + 40), (cx - 40, cy)], outline=tinta, width=10)
+                d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=barro)
+    elif tipo == "lineas":
+        y = 0
+        i = 0
+        while y < alto:
+            grosor = 26 if i % 3 else 46
+            color = tinta if i % 2 else barro
+            d.rectangle([0, y, ancho, y + grosor], fill=color)
+            y += grosor + 30
+            i += 1
+    elif tipo == "puntos":
+        for y in range(45, alto, 80):
+            for x in range(45, ancho, 80):
+                radio = 16 if (x // 80 + y // 80) % 2 else 26
+                d.ellipse([x - radio, y - radio, x + radio, y + radio], fill=tinta)
+    elif tipo == "espigas":
+        paso = 120
+        for x in range(0, ancho + paso, paso):
+            d.line([(x, alto), (x, 0)], fill=barro, width=12)
+            for y in range(40, alto, 90):
+                d.line([(x, y), (x - 45, y - 45)], fill=tinta, width=8)
+                d.line([(x, y), (x + 45, y - 45)], fill=tinta, width=8)
+    else:
+        for y in range(0, alto, 60):
+            for x in range(0, ancho, 60):
+                color = tinta if (x // 60 + y // 60) % 2 else crema
+                d.rectangle([x + 6, y + 6, x + 54, y + 54], fill=color, outline=tinta, width=4)
+
+    d.rectangle([0, 0, ancho - 1, alto - 1], outline=tinta, width=6)
+    return img
 
 
 class Command(BaseCommand):
@@ -116,5 +179,29 @@ class Command(BaseCommand):
         for datos in eventos:
             obj, creado = Evento.objects.get_or_create(nombre=datos["nombre"], defaults=datos)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
+
+        galeria = [
+            ("Telar de cintura en el taller", "zigzag", "Textiles tejidos a mano con tintes naturales."),
+            ("Rombos de la sierra", "rombos", "Motivo tradicional bordado en lana de oveja."),
+            ("Franjas del sarape", "lineas", "Colores de la tierra en telar de pedales."),
+            ("Puntos de bordado", "puntos", "Puntada de hilván aprendida de las abuelas."),
+            ("Espigas de otate", "espigas", "Cestería fina con fibras del bosque."),
+            ("Tablero de cestería", "canasta", "Trama y urdimbre en pino de la región."),
+        ]
+        carpeta = os.path.join(settings.MEDIA_ROOT, "galeria")
+        os.makedirs(carpeta, exist_ok=True)
+        for orden, (titulo, tipo, descripcion) in enumerate(galeria):
+            foto, creado = FotoGaleria.objects.get_or_create(
+                titulo=titulo,
+                defaults={"descripcion": descripcion, "orden": orden},
+            )
+            if not foto.imagen:
+                nombre = f"{slugify(titulo)}.jpg"
+                ruta = os.path.join(carpeta, nombre)
+                dibujar_patron(tipo).save(ruta, "JPEG", quality=88)
+                with open(ruta, "rb") as fh:
+                    foto.imagen.save(nombre, ContentFile(fh.read()), save=True)
+                os.remove(ruta)
+            self.stdout.write(("+ " if creado else "= ") + f"galeria: {foto.titulo}")
 
         self.stdout.write(self.style.SUCCESS("Datos de ejemplo listos."))

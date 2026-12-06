@@ -8,7 +8,7 @@
   <meta name="description" content="{% block description %}Villa 360 — Descubre Villa de Allende, Estado de México: bosques, balnearios, artesanías, eventos y tradiciones.{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Grotesk:wght@300;400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/villa360.css' %}">
 </head>
 <body>
@@ -23,6 +23,7 @@
       <a href="{% url 'core:inicio' %}" class="{% block nav_inicio %}{% endblock %}">Inicio</a>
       <a href="{% url 'core:atractivos' %}" class="{% block nav_atractivos %}{% endblock %}">Atractivos</a>
       <a href="{% url 'core:artesanias' %}" class="{% block nav_artesanias %}{% endblock %}">Artesanías</a>
+      <a href="{% url 'core:galeria' %}" class="{% block nav_galeria %}{% endblock %}">Galería</a>
       <a href="{% url 'core:eventos' %}" class="{% block nav_eventos %}{% endblock %}">Eventos</a>
       <a href="{% url 'core:contacto' %}" class="btn btn-outline {% block nav_contacto %}{% endblock %}">Contacto</a>
     </nav>
@@ -40,6 +41,7 @@
         <h4>Explora</h4>
         <a href="{% url 'core:atractivos' %}">Atractivos turísticos</a>
         <a href="{% url 'core:artesanias' %}">Artesanías</a>
+        <a href="{% url 'core:galeria' %}">Galería</a>
         <a href="{% url 'core:eventos' %}">Eventos y ferias</a>
       </div>
       <div>

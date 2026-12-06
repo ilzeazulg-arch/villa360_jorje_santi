@@ -80,6 +80,24 @@ class Evento(models.Model):
         return f"{self.nombre} ({self.fecha.year})"
 
 
+class FotoGaleria(models.Model):
+    """Fotografía de la galería: paisajes, fiestas, talleres y artesanías."""
+
+    titulo = models.CharField(max_length=120)
+    descripcion = models.CharField(max_length=200, blank=True)
+    imagen = models.ImageField(upload_to="galeria/")
+    orden = models.PositiveIntegerField(default=0, help_text="Menor número aparece primero")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Foto de galería"
+        verbose_name_plural = "Fotos de galería"
+        ordering = ["orden", "-creado"]
+
+    def __str__(self):
+        return self.titulo
+
+
 class MensajeContacto(models.Model):
     """Mensaje enviado desde el apartado de contacto."""
 

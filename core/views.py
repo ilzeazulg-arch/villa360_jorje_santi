@@ -2,7 +2,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ContactoForm
-from .models import Atractivo, Artesania, Evento
+from .models import Atractivo, Artesania, Evento, FotoGaleria
 
 
 def inicio(request):
@@ -11,6 +11,7 @@ def inicio(request):
         "destacados": atractivos.filter(destacado=True)[:3],
         "artesanias": Artesania.objects.filter(disponible=True)[:4],
         "eventos": Evento.objects.order_by("fecha")[:3],
+        "galeria": FotoGaleria.objects.all()[:3],
         "total_atractivos": atractivos.count(),
     }
     return render(request, "core/inicio.html", contexto)
@@ -48,6 +49,10 @@ def artesanias(request):
 
 def eventos(request):
     return render(request, "core/eventos.html", {"eventos": Evento.objects.all()})
+
+
+def galeria(request):
+    return render(request, "core/galeria.html", {"fotos": FotoGaleria.objects.all()})
 
 
 def contacto(request):
