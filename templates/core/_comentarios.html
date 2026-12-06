@@ -2,7 +2,7 @@
   <div class="section-head">
     <div>
       <p class="kicker">Conversaci&oacute;n</p>
-      <h2>Comentarios ({{ comentarios|length }})</h2>
+      <h2>Comentarios ({{ total_comentarios }})</h2>
     </div>
   </div>
 
@@ -16,21 +16,70 @@
   {% else %}
   <p class="login-cta">
     <a href="{% url 'core:login' %}">Inicia sesi&oacute;n</a> o <a href="{% url 'core:registro' %}">crea tu cuenta</a>
-    para comentar en esta secci&oacute;n.
+    para comentar y dar me gusta en esta secci&oacute;n.
   </p>
   {% endif %}
 
   {% if comentarios %}
   <ul class="comentarios-lista">
     {% for c in comentarios %}
-    <li class="comentario">
+    <li class="comentario" id="c-{{ c.pk }}">
       <span class="avatar">{{ c.usuario.username|make_list|first|upper }}</span>
-      <div>
+      <div class="comentario-cuerpo">
         <p class="comentario-meta">
           <strong>{{ c.usuario.username|title }}</strong>
           <span class="muted">{{ c.creado|date:"d M Y - H:i" }}</span>
         </p>
         <p class="comentario-texto">{{ c.texto }}</p>
+        <div class="comentario-acciones">
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'core:like_comentario' c.pk %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ comentario_url }}">
+            <button type="submit" class="btn-like {% if c.pk in likes_dados %}activo{% endif %}" title="Me gusta">&#9829; {{ c.likes.count }}</button>
+          </form>
+          {% else %}
+          <span class="btn-like like-count">&#9829; {{ c.likes.count }}</span>
+          {% endif %}
+          {% if user.is_authenticated %}
+          <details class="responder">
+            <summary>Responder</summary>
+            <form method="post" action="{{ comentario_url }}" class="form comentario-form">
+              {% csrf_token %}
+              <input type="hidden" name="respuesta_a" value="{{ c.pk }}">
+              <textarea name="texto" rows="2" maxlength="1000" placeholder="Responder a {{ c.usuario.username }}&hellip;" required></textarea>
+              <button class="btn btn-pill" type="submit">Enviar respuesta</button>
+            </form>
+          </details>
+          {% endif %}
+        </div>
+        {% if c.respuestas.all %}
+        <ul class="respuestas">
+          {% for r in c.respuestas.all %}
+          <li class="comentario respuesta" id="c-{{ r.pk }}">
+            <span class="avatar avatar-sm">{{ r.usuario.username|make_list|first|upper }}</span>
+            <div class="comentario-cuerpo">
+              <p class="comentario-meta">
+                <strong>{{ r.usuario.username|title }}</strong>
+                <span class="muted">{{ r.creado|date:"d M Y - H:i" }}</span>
+              </p>
+              <p class="comentario-texto">{{ r.texto }}</p>
+              <div class="comentario-acciones">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'core:like_comentario' r.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ comentario_url }}">
+                  <button type="submit" class="btn-like {% if r.pk in likes_dados %}activo{% endif %}" title="Me gusta">&#9829; {{ r.likes.count }}</button>
+                </form>
+                {% else %}
+                <span class="btn-like like-count">&#9829; {{ r.likes.count }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
     </li>
     {% endfor %}

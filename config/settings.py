@@ -62,6 +62,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_handlers.site_settings",
+                "core.context_handlers.notificaciones_pendientes",
             ],
         },
     },

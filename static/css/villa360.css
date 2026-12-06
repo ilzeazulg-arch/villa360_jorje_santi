@@ -475,3 +475,56 @@ a { color: inherit; text-decoration: none; }
 .card-mini .card-media .card-letter { padding: 24px 0; }
 .foto-link { display: block; }
 .foto-link .link-more { font-size: 0.88rem; }
+
+/* ---------- Likes, respuestas y notificaciones ---------- */
+.comentario-acciones {
+  display: flex; align-items: center; gap: 18px;
+  margin-top: 10px;
+}
+.btn-like {
+  background: none; border: 1.5px solid var(--linea);
+  border-radius: 999px; padding: 4px 14px;
+  color: var(--marron-2); font-family: inherit; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-like:hover { border-color: var(--barro); color: var(--barro); }
+.btn-like.activo { background: var(--barro); border-color: var(--barro); color: var(--crema); }
+.like-count { cursor: default; }
+.responder summary {
+  cursor: pointer; color: var(--barro); font-size: 0.88rem; font-weight: 500;
+  list-style: none;
+}
+.responder summary::before { content: "↳ "; }
+.responder form { margin-top: 10px; }
+.responder textarea { width: 100%; }
+.respuestas {
+  list-style: none;
+  margin-top: 16px; padding-left: 18px;
+  border-left: 2px solid var(--arena);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.respuesta { padding: 14px 16px; box-shadow: none; }
+.avatar-sm { min-width: 34px; height: 34px; font-size: 0.9rem; }
+.nav-campana { position: relative; font-size: 1.1rem; }
+.badge {
+  position: absolute; top: -8px; right: -12px;
+  display: grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px;
+  background: var(--barro); color: var(--crema);
+  font-size: 0.68rem; font-weight: 700;
+}
+.notif-lista { list-style: none; display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.notif {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 22px;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+.notif p { font-weight: 500; }
+.notif .muted { font-size: 0.82rem; }
+.notif .btn { margin-left: auto; }
+.notif-nueva { border-left: 4px solid var(--barro); }
+.notif-icono { font-size: 1.2rem; }

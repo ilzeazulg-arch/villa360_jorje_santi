@@ -19,4 +19,6 @@ urlpatterns = [
     path("cuentas/login/", auth_views.LoginView.as_view(template_name="core/login.html"), name="login"),
     path("cuentas/salir/", auth_views.LogoutView.as_view(), name="logout"),
     path("cuenta/", views.cuenta, name="cuenta"),
+    path("comentarios/<int:pk>/like/", views.like_comentario, name="like_comentario"),
+    path("notificaciones/", views.notificaciones, name="notificaciones"),
 ]

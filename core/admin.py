@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Atractivo, Artesania, Comentario, Evento, FotoGaleria, MensajeContacto
+from .models import Atractivo, Artesania, Comentario, Evento, FotoGaleria, Like, MensajeContacto, Notificacion
 
 admin.site.site_header = "Villa 360 · Panel de administración"
 admin.site.site_title = "Villa 360"
@@ -59,3 +59,16 @@ class MensajeContactoAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(Like)
+class LikeAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "comentario", "creado")
+    search_fields = ("usuario__username",)
+
+
+@admin.register(Notificacion)
+class NotificacionAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "texto", "leida", "creado")
+    list_filter = ("leida",)
+    search_fields = ("usuario__username", "texto")

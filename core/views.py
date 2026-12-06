@@ -2,9 +2,53 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .forms import ComentarioForm, ContactoForm, RegistroForm
-from .models import Atractivo, Artesania, Evento, FotoGaleria, MensajeContacto
+from .models import Atractivo, Artesania, Comentario, Evento, FotoGaleria, Like, MensajeContacto, Notificacion
+
+
+def _url_de_comentario(comentario):
+    if comentario.atractivo_id:
+        return reverse("core:detalle_atractivo", args=[comentario.atractivo.slug]) + f"#c-{comentario.pk}"
+    if comentario.foto_id:
+        return reverse("core:galeria_detalle", args=[comentario.foto.pk]) + f"#c-{comentario.pk}"
+    return "/"
+
+
+def _notificar(usuario, texto, url):
+    if not Notificacion.objects.filter(usuario=usuario, texto=texto, url=url, leida=False).exists():
+        Notificacion.objects.create(usuario=usuario, texto=texto, url=url)
+
+
+def _guardar_comentario(request, form, atractivo=None, foto=None):
+    comentario = form.save(commit=False)
+    comentario.usuario = request.user
+    respuesta_id = request.POST.get("respuesta_a")
+    if respuesta_id:
+        padre = get_object_or_404(Comentario, pk=respuesta_id)
+        comentario.respuesta_a = padre
+        comentario.atractivo = padre.atractivo
+        comentario.foto = padre.foto
+        if padre.usuario_id != request.user.id:
+            _notificar(
+                padre.usuario,
+                f"{request.user.username} respondió a tu comentario",
+                _url_de_comentario(comentario),
+            )
+    else:
+        comentario.atractivo = atractivo
+        comentario.foto = foto
+    comentario.save()
+    return comentario
+
+
+def _likes_dados(request, comentarios):
+    if not request.user.is_authenticated:
+        return set()
+    return set(
+        Like.objects.filter(usuario=request.user, comentario__in=comentarios).values_list("comentario_id", flat=True)
+    )
 
 
 def inicio(request):
@@ -38,14 +82,11 @@ def detalle_atractivo(request, slug):
             return redirect("core:login")
         form = ComentarioForm(request.POST)
         if form.is_valid():
-            comentario = form.save(commit=False)
-            comentario.usuario = request.user
-            comentario.atractivo = atractivo
-            comentario.save()
+            _guardar_comentario(request, form, atractivo=atractivo)
             return redirect("core:detalle_atractivo", slug=slug)
     else:
         form = ComentarioForm()
-    comentarios = atractivo.comentarios.select_related("usuario")
+    comentarios = atractivo.comentarios.filter(respuesta_a__isnull=True).select_related("usuario")
     relacionados = Atractivo.objects.filter(activo=True, categoria=atractivo.categoria).exclude(pk=atractivo.pk)[:3]
     return render(
         request,
@@ -54,6 +95,8 @@ def detalle_atractivo(request, slug):
             "atractivo": atractivo,
             "relacionados": relacionados,
             "comentarios": comentarios,
+            "total_comentarios": atractivo.comentarios.count(),
+            "likes_dados": _likes_dados(request, atractivo.comentarios.all()),
             "form": form,
             "comentario_url": request.path,
         },
@@ -79,14 +122,11 @@ def galeria_detalle(request, pk):
             return redirect("core:login")
         form = ComentarioForm(request.POST)
         if form.is_valid():
-            comentario = form.save(commit=False)
-            comentario.usuario = request.user
-            comentario.foto = foto
-            comentario.save()
+            _guardar_comentario(request, form, foto=foto)
             return redirect("core:galeria_detalle", pk=pk)
     else:
         form = ComentarioForm()
-    comentarios = foto.comentarios.select_related("usuario")
+    comentarios = foto.comentarios.filter(respuesta_a__isnull=True).select_related("usuario")
     otras = FotoGaleria.objects.exclude(pk=pk)[:4]
     return render(
         request,
@@ -95,10 +135,35 @@ def galeria_detalle(request, pk):
             "foto": foto,
             "otras": otras,
             "comentarios": comentarios,
+            "total_comentarios": foto.comentarios.count(),
+            "likes_dados": _likes_dados(request, foto.comentarios.all()),
             "form": form,
             "comentario_url": request.path,
         },
     )
+
+
+@login_required
+def like_comentario(request, pk):
+    comentario = get_object_or_404(Comentario, pk=pk)
+    like, creado = Like.objects.get_or_create(usuario=request.user, comentario=comentario)
+    if not creado:
+        like.delete()
+    else:
+        _notificar(
+            comentario.usuario,
+            f"A {request.user.username} le gustó tu comentario",
+            _url_de_comentario(comentario),
+        )
+    destino = request.POST.get("next") or request.META.get("HTTP_REFERER") or "/"
+    return redirect(destino)
+
+
+@login_required
+def notificaciones(request):
+    notifs = request.user.notificaciones.all()[:50]
+    request.user.notificaciones.filter(leida=False).update(leida=True)
+    return render(request, "core/notificaciones.html", {"notifs": notifs})
 
 
 def eventos(request):

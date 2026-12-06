@@ -106,6 +106,9 @@ class Comentario(models.Model):
     texto = models.TextField(max_length=1000)
     atractivo = models.ForeignKey(Atractivo, null=True, blank=True, on_delete=models.CASCADE, related_name="comentarios")
     foto = models.ForeignKey(FotoGaleria, null=True, blank=True, on_delete=models.CASCADE, related_name="comentarios")
+    respuesta_a = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.CASCADE, related_name="respuestas"
+    )
     creado = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -116,6 +119,40 @@ class Comentario(models.Model):
     def __str__(self):
         destino = self.atractivo or self.foto or "?"
         return f"{self.usuario.username} en {destino}"
+
+
+class Like(models.Model):
+    """Me gusta de un usuario a un comentario."""
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="likes")
+    comentario = models.ForeignKey(Comentario, on_delete=models.CASCADE, related_name="likes")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Me gusta"
+        verbose_name_plural = "Me gusta"
+        unique_together = ("usuario", "comentario")
+
+    def __str__(self):
+        return f"{self.usuario.username} ♥ {self.comentario_id}"
+
+
+class Notificacion(models.Model):
+    """Aviso para un usuario: respuestas y me gusta en sus comentarios."""
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notificaciones")
+    texto = models.CharField(max_length=200)
+    url = models.CharField(max_length=300, blank=True)
+    leida = models.BooleanField(default=False)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Notificación"
+        verbose_name_plural = "Notificaciones"
+        ordering = ["-creado"]
+
+    def __str__(self):
+        return f"{self.usuario.username}: {self.texto}"
 
 
 class MensajeContacto(models.Model):
