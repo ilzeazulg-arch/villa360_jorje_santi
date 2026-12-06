@@ -13,13 +13,15 @@
   {% if fotos %}
   <div class="masonry">
     {% for f in fotos %}
-    <figure class="foto-card {% cycle 'tape-l' 'tape-r' %}">
-      <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy">
-      <figcaption>
-        <strong>{{ f.titulo }}</strong>
-        {% if f.descripcion %}<span>{{ f.descripcion }}</span>{% endif %}
-      </figcaption>
-    </figure>
+    <a class="foto-link" href="{% url 'core:galeria_detalle' f.pk %}">
+      <figure class="foto-card {% cycle 'tape-l' 'tape-r' %}">
+        <img src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy">
+        <figcaption>
+          <strong>{{ f.titulo }}</strong>
+          <span class="link-more">Ver y comentar →</span>
+        </figcaption>
+      </figure>
+    </a>
     {% endfor %}
   </div>
   {% else %}

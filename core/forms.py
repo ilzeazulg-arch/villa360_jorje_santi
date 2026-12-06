@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import MensajeContacto
+from .models import Comentario, MensajeContacto
 
 
 class ContactoForm(forms.ModelForm):
@@ -14,6 +14,17 @@ class ContactoForm(forms.ModelForm):
             "email": forms.EmailInput(attrs={"placeholder": "tu@correo.com"}),
             "asunto": forms.TextInput(attrs={"placeholder": "¿Sobre qué quieres escribirnos?"}),
             "mensaje": forms.Textarea(attrs={"rows": 5, "placeholder": "Cuéntanos…"}),
+        }
+
+
+class ComentarioForm(forms.ModelForm):
+    class Meta:
+        model = Comentario
+        fields = ["texto"]
+        widgets = {
+            "texto": forms.Textarea(
+                attrs={"rows": 3, "placeholder": "Comparte tu experiencia, pregunta o recomendación…"}
+            )
         }
 
 

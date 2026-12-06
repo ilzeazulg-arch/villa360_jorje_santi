@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Atractivo, Artesania, Evento, FotoGaleria, MensajeContacto
+from .models import Atractivo, Artesania, Comentario, Evento, FotoGaleria, MensajeContacto
 
 admin.site.site_header = "Villa 360 · Panel de administración"
 admin.site.site_title = "Villa 360"
@@ -29,6 +29,17 @@ class EventoAdmin(admin.ModelAdmin):
     list_display = ("nombre", "fecha", "lugar", "anual")
     list_filter = ("anual",)
     search_fields = ("nombre", "lugar")
+
+
+@admin.register(Comentario)
+class ComentarioAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "resumen", "atractivo", "foto", "creado")
+    search_fields = ("texto", "usuario__username")
+    list_filter = ("creado",)
+
+    @admin.display(description="Texto")
+    def resumen(self, obj):
+        return obj.texto[:60]
 
 
 @admin.register(FotoGaleria)

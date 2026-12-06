@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ContactoForm, RegistroForm
+from .forms import ComentarioForm, ContactoForm, RegistroForm
 from .models import Atractivo, Artesania, Evento, FotoGaleria, MensajeContacto
 
 
@@ -33,11 +33,30 @@ def atractivos(request):
 
 def detalle_atractivo(request, slug):
     atractivo = get_object_or_404(Atractivo, slug=slug, activo=True)
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("core:login")
+        form = ComentarioForm(request.POST)
+        if form.is_valid():
+            comentario = form.save(commit=False)
+            comentario.usuario = request.user
+            comentario.atractivo = atractivo
+            comentario.save()
+            return redirect("core:detalle_atractivo", slug=slug)
+    else:
+        form = ComentarioForm()
+    comentarios = atractivo.comentarios.select_related("usuario")
     relacionados = Atractivo.objects.filter(activo=True, categoria=atractivo.categoria).exclude(pk=atractivo.pk)[:3]
     return render(
         request,
         "core/detalle_atractivo.html",
-        {"atractivo": atractivo, "relacionados": relacionados},
+        {
+            "atractivo": atractivo,
+            "relacionados": relacionados,
+            "comentarios": comentarios,
+            "form": form,
+            "comentario_url": request.path,
+        },
     )
 
 
@@ -51,6 +70,35 @@ def artesanias(request):
 
 def galeria(request):
     return render(request, "core/galeria.html", {"fotos": FotoGaleria.objects.all()})
+
+
+def galeria_detalle(request, pk):
+    foto = get_object_or_404(FotoGaleria, pk=pk)
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("core:login")
+        form = ComentarioForm(request.POST)
+        if form.is_valid():
+            comentario = form.save(commit=False)
+            comentario.usuario = request.user
+            comentario.foto = foto
+            comentario.save()
+            return redirect("core:galeria_detalle", pk=pk)
+    else:
+        form = ComentarioForm()
+    comentarios = foto.comentarios.select_related("usuario")
+    otras = FotoGaleria.objects.exclude(pk=pk)[:4]
+    return render(
+        request,
+        "core/galeria_detalle.html",
+        {
+            "foto": foto,
+            "otras": otras,
+            "comentarios": comentarios,
+            "form": form,
+            "comentario_url": request.path,
+        },
+    )
 
 
 def eventos(request):

@@ -1,0 +1,41 @@
+<section class="comentarios">
+  <div class="section-head">
+    <div>
+      <p class="kicker">Conversaci&oacute;n</p>
+      <h2>Comentarios ({{ comentarios|length }})</h2>
+    </div>
+  </div>
+
+  {% if user.is_authenticated %}
+  <form class="form comentario-form" method="post" action="{{ comentario_url }}">
+    {% csrf_token %}
+    {{ form.texto }}
+    {% if form.texto.errors %}<div class="form-errors">{{ form.texto.errors }}</div>{% endif %}
+    <button class="btn btn-solid" type="submit">Comentar</button>
+  </form>
+  {% else %}
+  <p class="login-cta">
+    <a href="{% url 'core:login' %}">Inicia sesi&oacute;n</a> o <a href="{% url 'core:registro' %}">crea tu cuenta</a>
+    para comentar en esta secci&oacute;n.
+  </p>
+  {% endif %}
+
+  {% if comentarios %}
+  <ul class="comentarios-lista">
+    {% for c in comentarios %}
+    <li class="comentario">
+      <span class="avatar">{{ c.usuario.username|make_list|first|upper }}</span>
+      <div>
+        <p class="comentario-meta">
+          <strong>{{ c.usuario.username|title }}</strong>
+          <span class="muted">{{ c.creado|date:"d M Y - H:i" }}</span>
+        </p>
+        <p class="comentario-texto">{{ c.texto }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">S&eacute; el primero en comentar esta secci&oacute;n.</p>
+  {% endif %}
+</section>

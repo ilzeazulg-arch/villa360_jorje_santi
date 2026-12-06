@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ foto.titulo }} - Galería · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="crumbs"><a href="{% url 'core:galeria' %}">Galería</a> / {{ foto.titulo }}</p>
+  <h1>{{ foto.titulo }}</h1>
+  {% if foto.descripcion %}<p>{{ foto.descripcion }}</p>{% endif %}
+</section>
+
+<section class="section">
+  <img class="foto-grande" src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}">
+
+  {% include "core/_comentarios.html" %}
+
+  {% if otras %}
+  <div class="section-head" style="margin-top:64px;">
+    <div>
+      <p class="kicker">Sigue mirando</p>
+      <h2>Otras fotos</h2>
+    </div>
+  </div>
+  <div class="grid grid-4">
+    {% for f in otras %}
+    <a class="card card-mini" href="{% url 'core:galeria_detalle' f.pk %}">
+      <img class="card-img" src="{{ f.imagen.url }}" alt="{{ f.titulo }}" loading="lazy">
+      <div class="card-body"><h3>{{ f.titulo }}</h3></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

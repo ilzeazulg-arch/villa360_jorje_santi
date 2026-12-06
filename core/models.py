@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.db import models
 
 
@@ -96,6 +97,25 @@ class FotoGaleria(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Comentario(models.Model):
+    """Comentario de un usuario registrado sobre un atractivo o una foto."""
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="comentarios")
+    texto = models.TextField(max_length=1000)
+    atractivo = models.ForeignKey(Atractivo, null=True, blank=True, on_delete=models.CASCADE, related_name="comentarios")
+    foto = models.ForeignKey(FotoGaleria, null=True, blank=True, on_delete=models.CASCADE, related_name="comentarios")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Comentario"
+        verbose_name_plural = "Comentarios"
+        ordering = ["-creado"]
+
+    def __str__(self):
+        destino = self.atractivo or self.foto or "?"
+        return f"{self.usuario.username} en {destino}"
 
 
 class MensajeContacto(models.Model):
