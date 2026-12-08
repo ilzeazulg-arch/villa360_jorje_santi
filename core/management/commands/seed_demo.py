@@ -1,4 +1,5 @@
 import os
+from io import BytesIO
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -10,17 +11,23 @@ from core.imagenes import dibujar_escena
 from core.models import Atractivo, Artesania, Evento, FotoGaleria
 
 
-def _asignar_imagen(obj, tipo, carpeta):
-    """Genera la ilustración temática y la guarda si el registro aún no tiene imagen."""
-    if obj.imagen:
+def _asignar_imagen(obj, generador, tipo, carpeta, nombre_base):
+    """Asegura que el registro tenga su ilustración con nombre determinista.
+
+    El disco de Render es efímero: tras cada redeploy la base puede apuntar a
+    archivos que ya no existen. Aquí se repara apuntando al archivo del repo
+    o regenerando la ilustración si hace falta.
+    """
+    destino = f"{os.path.basename(carpeta)}/{nombre_base}.jpg"
+    if obj.imagen and obj.imagen.name == destino and obj.imagen.storage.exists(obj.imagen.name):
         return
-    os.makedirs(carpeta, exist_ok=True)
-    nombre = f"{obj.slug}.jpg"
-    ruta = os.path.join(carpeta, nombre)
-    dibujar_escena(tipo).save(ruta, "JPEG", quality=88)
-    with open(ruta, "rb") as fh:
-        obj.imagen.save(nombre, ContentFile(fh.read()), save=True)
-    os.remove(ruta)
+    if obj.imagen.storage.exists(destino):
+        obj.imagen.name = destino
+        obj.save(update_fields=["imagen"])
+        return
+    bufer = BytesIO()
+    generador(tipo).save(bufer, "JPEG", quality=88)
+    obj.imagen.save(f"{nombre_base}.jpg", ContentFile(bufer.getvalue()), save=True)
 
 PALETA = {
     "fondo": "#ecdfc6",
@@ -198,7 +205,7 @@ class Command(BaseCommand):
             escena = datos.pop("escena", None)
             obj, creado = Atractivo.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
             if escena:
-                _asignar_imagen(obj, escena, carpeta_atractivos)
+                _asignar_imagen(obj, dibujar_escena, escena, carpeta_atractivos, obj.slug)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         carpeta_artesanias = os.path.join(settings.MEDIA_ROOT, "artesanias")
@@ -207,7 +214,7 @@ class Command(BaseCommand):
             escena = datos.pop("escena", None)
             obj, creado = Artesania.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
             if escena:
-                _asignar_imagen(obj, escena, carpeta_artesanias)
+                _asignar_imagen(obj, dibujar_escena, escena, carpeta_artesanias, obj.slug)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         for datos in eventos:
@@ -222,20 +229,14 @@ class Command(BaseCommand):
             ("Espigas de otate", "espigas", "Cestería fina con fibras del bosque."),
             ("Tablero de cestería", "canasta", "Trama y urdimbre en pino de la región."),
         ]
-        carpeta = os.path.join(settings.MEDIA_ROOT, "galeria")
-        os.makedirs(carpeta, exist_ok=True)
+        carpeta_galeria = os.path.join(settings.MEDIA_ROOT, "galeria")
+        os.makedirs(carpeta_galeria, exist_ok=True)
         for orden, (titulo, tipo, descripcion) in enumerate(galeria):
             foto, creado = FotoGaleria.objects.get_or_create(
                 titulo=titulo,
                 defaults={"descripcion": descripcion, "orden": orden},
             )
-            if not foto.imagen:
-                nombre = f"{slugify(titulo)}.jpg"
-                ruta = os.path.join(carpeta, nombre)
-                dibujar_patron(tipo).save(ruta, "JPEG", quality=88)
-                with open(ruta, "rb") as fh:
-                    foto.imagen.save(nombre, ContentFile(fh.read()), save=True)
-                os.remove(ruta)
+            _asignar_imagen(foto, dibujar_patron, tipo, carpeta_galeria, slugify(titulo))
             self.stdout.write(("+ " if creado else "= ") + f"galeria: {foto.titulo}")
 
         self.stdout.write(self.style.SUCCESS("Datos de ejemplo listos."))
