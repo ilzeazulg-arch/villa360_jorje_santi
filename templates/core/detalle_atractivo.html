@@ -10,7 +10,13 @@
 
 <section class="section detail">
   <div class="detail-main">
-    <div class="detail-media"><span class="card-letter">{{ atractivo.inicial }}</span></div>
+    <div class="detail-media">
+      {% if atractivo.imagen %}
+      <img src="{{ atractivo.imagen.url }}" alt="{{ atractivo.nombre }}">
+      {% else %}
+      <span class="card-letter">{{ atractivo.inicial }}</span>
+      {% endif %}
+    </div>
     <p class="detail-text">{{ atractivo.descripcion|linebreaks }}</p>
   </div>
   <aside class="detail-aside">
@@ -31,7 +37,13 @@
   <div class="grid">
     {% for r in relacionados %}
     <a class="card" href="{% url 'core:detalle_atractivo' r.slug %}">
-      <div class="card-media"><span class="card-letter">{{ r.inicial }}</span></div>
+      <div class="card-media">
+        {% if r.imagen %}
+        <img src="{{ r.imagen.url }}" alt="{{ r.nombre }}" loading="lazy">
+        {% else %}
+        <span class="card-letter">{{ r.inicial }}</span>
+        {% endif %}
+      </div>
       <div class="card-body">
         <h3>{{ r.nombre }}</h3>
         <p>{{ r.descripcion|truncatewords:16 }}</p>

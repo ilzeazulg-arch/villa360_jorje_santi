@@ -1,7 +1,10 @@
 __pycache__/
 *.pyc
 db.sqlite3
-media/
+media/*
+!media/atractivos/
+!media/artesanias/
+!media/galeria/
 staticfiles/
 .env
 *.log

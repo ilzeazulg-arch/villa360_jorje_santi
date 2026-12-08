@@ -176,6 +176,10 @@ a { color: inherit; text-decoration: none; }
     var(--arena);
 }
 .card-letter { font-family: "Fraunces", serif; font-size: 3rem; font-weight: 800; color: var(--marron); }
+.card-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  border-radius: 14px;
+}
 .card-body { padding: 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-body h3 { font-size: 1.18rem; }
 .card-body p { color: var(--marron-2); font-size: 0.93rem; }
@@ -230,6 +234,10 @@ a { color: inherit; text-decoration: none; }
     var(--arena);
 }
 .detail-media .card-letter { color: var(--marron); }
+.detail-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  border-radius: 16px;
+}
 .detail-text { font-size: 1.05rem; }
 .detail-aside {
   align-self: start;

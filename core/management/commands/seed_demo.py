@@ -6,7 +6,21 @@ from django.core.files.base import ContentFile
 from django.utils.text import slugify
 from PIL import Image, ImageDraw
 
+from core.imagenes import dibujar_escena
 from core.models import Atractivo, Artesania, Evento, FotoGaleria
+
+
+def _asignar_imagen(obj, tipo, carpeta):
+    """Genera la ilustración temática y la guarda si el registro aún no tiene imagen."""
+    if obj.imagen:
+        return
+    os.makedirs(carpeta, exist_ok=True)
+    nombre = f"{obj.slug}.jpg"
+    ruta = os.path.join(carpeta, nombre)
+    dibujar_escena(tipo).save(ruta, "JPEG", quality=88)
+    with open(ruta, "rb") as fh:
+        obj.imagen.save(nombre, ContentFile(fh.read()), save=True)
+    os.remove(ruta)
 
 PALETA = {
     "fondo": "#ecdfc6",
@@ -78,6 +92,7 @@ class Command(BaseCommand):
                 "destacado": True,
                 "descripcion": "Extensión de bosque de oyamel y pino ideal para caminata, ciclismo de montaña y camping. En temporada de lluvias el musgo cubre el suelo y el ambiente es de cuento.",
                 "como_llegar": "Desde la cabecera municipal toma la carretera hacia Valle de Bravo y sigue las señalizaciones de los parajes ejidales.",
+                "escena": "bosque",
             },
             {
                 "nombre": "Balneario Agua Caliente",
@@ -85,6 +100,7 @@ class Command(BaseCommand):
                 "destacado": True,
                 "descripcion": "Aguas termales naturales con albercas rodeadas de vegetación. Perfecto para un fin de semana en familia con asadores y área de restaurantes.",
                 "como_llegar": "A 15 minutos del centro de Villa de Allende por la carretera a San Agustín.",
+                "escena": "balneario",
             },
             {
                 "nombre": "Mirador de la Sierra",
@@ -92,6 +108,7 @@ class Command(BaseCommand):
                 "destacado": True,
                 "descripcion": "Punto panorámico desde donde se aprecia toda la cuenca y, en días despejados, la presa de Valle de Bravo. El atardecer es imperdible.",
                 "como_llegar": "Camino de terracería apto para auto; el último tramo se hace a pie (10 minutos).",
+                "escena": "mirador",
             },
             {
                 "nombre": "Parapente en la Sierra",
@@ -99,6 +116,7 @@ class Command(BaseCommand):
                 "destacado": False,
                 "descripcion": "Zona de despegue reconocida para parapente con vistas espectaculares. Operadores locales ofrecen vuelos biplaza con instructores certificados.",
                 "como_llegar": "Se accede con los operadores locales; pregunta en la plaza del pueblo.",
+                "escena": "parapente",
             },
             {
                 "nombre": "Parroquia y centro histórico",
@@ -106,6 +124,7 @@ class Command(BaseCommand):
                 "destacado": False,
                 "descripcion": "El corazón del pueblo: su parroquia, el jardín central y los portales donde se disfruta un café con pan de la región.",
                 "como_llegar": "En el centro de la cabecera municipal.",
+                "escena": "parroquia",
             },
             {
                 "nombre": "Ruta del hongo y la trucha",
@@ -113,6 +132,7 @@ class Command(BaseCommand):
                 "destacado": False,
                 "descripcion": "En temporada de lluvias los restaurantes de la ruta de los bosques sirven hongos de temporada y trucha fresca de los criaderos locales.",
                 "como_llegar": "Sobre el camino a los parajes del bosque, sigue los letreros de los restaurantes rústicos.",
+                "escena": "gastronomia",
             },
         ]
 
@@ -123,6 +143,7 @@ class Command(BaseCommand):
                 "tecnica": "Telar de cintura y tintes naturales",
                 "descripcion": "Bufandas, sarapes y cojines tejidos en lana de oveja con tintes de cempasúchil, añil y cáscara de nuez.",
                 "precio_referencia": 350,
+                "escena": "textiles",
             },
             {
                 "nombre": "Cestería de pino y otate",
@@ -130,6 +151,7 @@ class Command(BaseCommand):
                 "tecnica": "Tejido espiral",
                 "descripcion": "Canastas, tortilleros y adornos tejidos con fibras del bosque, una tradición de varias generaciones.",
                 "precio_referencia": 120,
+                "escena": "cesteria",
             },
             {
                 "nombre": "Talabartería artesanal",
@@ -137,6 +159,7 @@ class Command(BaseCommand):
                 "tecnica": "Grabado y costura a mano",
                 "descripcion": "Cintos, bolsas y huaraches de piel grabada con motivos de la sierra.",
                 "precio_referencia": 480,
+                "escena": "talabarteria",
             },
             {
                 "nombre": "Cerámica de alta temperatura",
@@ -144,6 +167,7 @@ class Command(BaseCommand):
                 "tecnica": "Torneado y esmaltes",
                 "descripcion": "Tazas, platos y macetas con diseños inspirados en la fauna del bosque.",
                 "precio_referencia": 180,
+                "escena": "ceramica",
             },
         ]
 
@@ -168,12 +192,22 @@ class Command(BaseCommand):
             },
         ]
 
+        carpeta_atractivos = os.path.join(settings.MEDIA_ROOT, "atractivos")
         for datos in atractivos:
+            datos = dict(datos)
+            escena = datos.pop("escena", None)
             obj, creado = Atractivo.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
+            if escena:
+                _asignar_imagen(obj, escena, carpeta_atractivos)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
+        carpeta_artesanias = os.path.join(settings.MEDIA_ROOT, "artesanias")
         for datos in artesanias:
+            datos = dict(datos)
+            escena = datos.pop("escena", None)
             obj, creado = Artesania.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
+            if escena:
+                _asignar_imagen(obj, escena, carpeta_artesanias)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         for datos in eventos:

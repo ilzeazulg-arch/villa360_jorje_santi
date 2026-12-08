@@ -20,7 +20,13 @@
   <div class="grid">
     {% for a in atractivos %}
     <a class="card" href="{% url 'core:detalle_atractivo' a.slug %}">
-      <div class="card-media"><span class="card-letter">{{ a.inicial }}</span></div>
+      <div class="card-media">
+        {% if a.imagen %}
+        <img src="{{ a.imagen.url }}" alt="{{ a.nombre }}" loading="lazy">
+        {% else %}
+        <span class="card-letter">{{ a.inicial }}</span>
+        {% endif %}
+      </div>
       <div class="card-body">
         <span class="tag">{{ a.get_categoria_display }}</span>
         <h3>{{ a.nombre }}</h3>

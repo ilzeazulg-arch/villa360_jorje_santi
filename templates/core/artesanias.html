@@ -18,7 +18,13 @@
   <div class="grid grid-4">
     {% for ar in artesanias %}
     <div class="card card-mini {% if not ar.disponible %}is-off{% endif %}">
-      <div class="card-media"><span class="card-letter">{{ ar.inicial }}</span></div>
+      <div class="card-media">
+        {% if ar.imagen %}
+        <img src="{{ ar.imagen.url }}" alt="{{ ar.nombre }}" loading="lazy">
+        {% else %}
+        <span class="card-letter">{{ ar.inicial }}</span>
+        {% endif %}
+      </div>
       <div class="card-body">
         <h3>{{ ar.nombre }}</h3>
         {% if ar.artesano %}<p class="muted">✋ {{ ar.artesano }}</p>{% endif %}
