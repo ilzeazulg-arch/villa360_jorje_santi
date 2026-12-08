@@ -1,4 +1,5 @@
 import os
+import re
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -21,6 +22,34 @@ def _asignar_imagen(obj, tipo, carpeta):
     with open(ruta, "rb") as fh:
         obj.imagen.save(nombre, ContentFile(fh.read()), save=True)
     os.remove(ruta)
+
+# Fotos reales del repositorio que sustituyen a las ilustraciones generadas.
+# Solo se aplican si el registro aún no tiene imagen o la imagen actual es
+# una ilustración dibujada por este comando (nunca una foto subida por el admin).
+FOTOS_REALES = {
+    "bosque-de-oyameles": "atractivos/bosque-de-la-sierra_Rk42Nv.png",
+    "parroquia-y-centro-historico": "atractivos/templo-con-jardin_Xd73Pq.png",
+    "ceramica-de-alta-temperatura": "artesanias/ceramica-pintada-a-mano_Bt59Jd.png",
+    "cesteria-de-pino-y-otate": "artesanias/cestas-tejidas-de-palma_Vg81Km.jpg",
+    "joyeria-en-mostacilla": "artesanias/joyeria-en-mostacilla-mavel-alzate_9sH2Wt.jpg",
+}
+
+
+def _aplicar_foto_real(obj):
+    """Apunta la imagen del registro a la foto real del repo, si existe."""
+    ruta_relativa = FOTOS_REALES.get(obj.slug)
+    if not ruta_relativa:
+        return
+    if not os.path.exists(os.path.join(settings.MEDIA_ROOT, ruta_relativa)):
+        return
+    if obj.imagen:
+        nombre = os.path.basename(obj.imagen.name)
+        generada = re.fullmatch(re.escape(obj.slug) + r"(_[A-Za-z0-9]{7})?\.jpg", nombre)
+        if not generada:
+            return
+    obj.imagen.name = ruta_relativa
+    obj.save(update_fields=["imagen"])
+
 
 PALETA = {
     "fondo": "#ecdfc6",
@@ -169,6 +198,13 @@ class Command(BaseCommand):
                 "precio_referencia": 180,
                 "escena": "ceramica",
             },
+            {
+                "nombre": "Joyería en mostacilla",
+                "artesano": "Mavel Alzate Accesorios",
+                "tecnica": "Tejido con mostacilla y chaquira",
+                "descripcion": "Collares, aretes y pulseras con diseños de mariposas tejidos a mano, cuenta por cuenta.",
+                "precio_referencia": 220,
+            },
         ]
 
         eventos = [
@@ -199,6 +235,7 @@ class Command(BaseCommand):
             obj, creado = Atractivo.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
             if escena:
                 _asignar_imagen(obj, escena, carpeta_atractivos)
+            _aplicar_foto_real(obj)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         carpeta_artesanias = os.path.join(settings.MEDIA_ROOT, "artesanias")
@@ -208,6 +245,7 @@ class Command(BaseCommand):
             obj, creado = Artesania.objects.get_or_create(slug=slugify(datos["nombre"]), defaults=datos)
             if escena:
                 _asignar_imagen(obj, escena, carpeta_artesanias)
+            _aplicar_foto_real(obj)
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         for datos in eventos:
@@ -215,21 +253,28 @@ class Command(BaseCommand):
             self.stdout.write(("+ " if creado else "= ") + obj.nombre)
 
         galeria = [
-            ("Telar de cintura en el taller", "zigzag", "Textiles tejidos a mano con tintes naturales."),
-            ("Rombos de la sierra", "rombos", "Motivo tradicional bordado en lana de oveja."),
-            ("Franjas del sarape", "lineas", "Colores de la tierra en telar de pedales."),
-            ("Puntos de bordado", "puntos", "Puntada de hilván aprendida de las abuelas."),
-            ("Espigas de otate", "espigas", "Cestería fina con fibras del bosque."),
-            ("Tablero de cestería", "canasta", "Trama y urdimbre en pino de la región."),
+            ("Telar de cintura en el taller", "zigzag", "Textiles tejidos a mano con tintes naturales.", None),
+            ("Rombos de la sierra", "rombos", "Motivo tradicional bordado en lana de oveja.", None),
+            ("Franjas del sarape", "lineas", "Colores de la tierra en telar de pedales.", None),
+            ("Puntos de bordado", "puntos", "Puntada de hilván aprendida de las abuelas.", None),
+            ("Espigas de otate", "espigas", "Cestería fina con fibras del bosque.", None),
+            ("Tablero de cestería", "canasta", "Trama y urdimbre en pino de la región.", None),
+            ("Bordado geométrico y floral", None, "Hilos azules y negros con motivos de la sierra.",
+             "galeria/bordado-geometrico-y-floral_Cn26Lw.png"),
+            ("Estrellas de nieve en lana", None, "Tejido con estrellas de nieve en tonos de invierno.",
+             "galeria/tejido-estrellas-de-nieve_Mf84Ts.png"),
         ]
         carpeta = os.path.join(settings.MEDIA_ROOT, "galeria")
         os.makedirs(carpeta, exist_ok=True)
-        for orden, (titulo, tipo, descripcion) in enumerate(galeria):
+        for orden, (titulo, tipo, descripcion, foto_real) in enumerate(galeria):
             foto, creado = FotoGaleria.objects.get_or_create(
                 titulo=titulo,
                 defaults={"descripcion": descripcion, "orden": orden},
             )
-            if not foto.imagen:
+            if not foto.imagen and foto_real and os.path.exists(os.path.join(settings.MEDIA_ROOT, foto_real)):
+                foto.imagen.name = foto_real
+                foto.save(update_fields=["imagen"])
+            elif not foto.imagen:
                 nombre = f"{slugify(titulo)}.jpg"
                 ruta = os.path.join(carpeta, nombre)
                 dibujar_patron(tipo).save(ruta, "JPEG", quality=88)
